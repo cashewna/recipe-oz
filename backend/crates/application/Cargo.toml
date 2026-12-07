@@ -1,0 +1,14 @@
+[package]
+name = "recipe-oz-application"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+recipe-oz-domain = { path = "../domain" }
+serde.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
