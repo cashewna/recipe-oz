@@ -1,0 +1,18 @@
+[package]
+name = "recipe-oz-server"
+edition.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "recipe-oz-server"
+path = "src/main.rs"
+
+[dependencies]
+axum.workspace = true
+recipe-oz-adapter-http = { path = "../adapter-http" }
+recipe-oz-adapter-postgres = { path = "../adapter-postgres" }
+recipe-oz-application = { path = "../application" }
+sqlx.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
