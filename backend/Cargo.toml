@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/domain",
     "crates/application",
+    "crates/adapter-postgres",
 ]
 
 [workspace.package]
@@ -24,5 +25,5 @@ tower-http = { version = "0.6", features = ["cors", "trace"] }
 sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "migrate", "uuid", "chrono"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-testcontainers = "0.28"
+testcontainers = "0.27"
 testcontainers-modules = { version = "0.15", features = ["postgres"] }
