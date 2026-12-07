@@ -26,7 +26,11 @@ impl PantryMatcher {
         catalog: &HashMap<IngredientId, Ingredient>,
         preferred_supermarket: Option<Supermarket>,
     ) -> Vec<PantryMatch> {
-        let all_supermarkets = [Supermarket::Coles, Supermarket::Woolworths, Supermarket::Aldi];
+        let all_supermarkets = [
+            Supermarket::Coles,
+            Supermarket::Woolworths,
+            Supermarket::Aldi,
+        ];
 
         let mut matches: Vec<PantryMatch> = recipes
             .iter()
@@ -62,11 +66,9 @@ impl PantryMatcher {
                     .iter()
                     .copied()
                     .filter(|&store| {
-                        missing_ingredient_ids.iter().all(|id| {
-                            catalog
-                                .get(id)
-                                .is_some_and(|ing| ing.is_sold_at(store))
-                        })
+                        missing_ingredient_ids
+                            .iter()
+                            .all(|id| catalog.get(id).is_some_and(|ing| ing.is_sold_at(store)))
                     })
                     .collect();
 
@@ -95,7 +97,11 @@ impl PantryMatcher {
             b_pref
                 .cmp(&a_pref)
                 .then_with(|| b.coverage_percent.cmp(&a.coverage_percent))
-                .then_with(|| a.missing_ingredient_ids.len().cmp(&b.missing_ingredient_ids.len()))
+                .then_with(|| {
+                    a.missing_ingredient_ids
+                        .len()
+                        .cmp(&b.missing_ingredient_ids.len())
+                })
                 .then_with(|| a.prep_minutes.cmp(&b.prep_minutes))
         });
 
@@ -175,7 +181,11 @@ mod tests {
             make_ingredient(
                 onion,
                 "Brown Onion",
-                &[Supermarket::Coles, Supermarket::Woolworths, Supermarket::Aldi],
+                &[
+                    Supermarket::Coles,
+                    Supermarket::Woolworths,
+                    Supermarket::Aldi,
+                ],
             ),
         );
         catalog.insert(
@@ -183,7 +193,11 @@ mod tests {
             make_ingredient(
                 pasta,
                 "Penne Pasta",
-                &[Supermarket::Coles, Supermarket::Woolworths, Supermarket::Aldi],
+                &[
+                    Supermarket::Coles,
+                    Supermarket::Woolworths,
+                    Supermarket::Aldi,
+                ],
             ),
         );
         catalog.insert(

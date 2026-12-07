@@ -183,10 +183,22 @@ mod tests {
 
     #[test]
     fn measure_rejects_non_positive_or_non_finite() {
-        assert_eq!(Measure::new(0.0, Unit::G), Err(DomainError::InvalidMeasureQuantity));
-        assert_eq!(Measure::new(-5.0, Unit::G), Err(DomainError::InvalidMeasureQuantity));
-        assert_eq!(Measure::new(f64::NAN, Unit::G), Err(DomainError::InvalidMeasureQuantity));
-        assert_eq!(Measure::new(f64::INFINITY, Unit::Ml), Err(DomainError::InvalidMeasureQuantity));
+        assert_eq!(
+            Measure::new(0.0, Unit::G),
+            Err(DomainError::InvalidMeasureQuantity)
+        );
+        assert_eq!(
+            Measure::new(-5.0, Unit::G),
+            Err(DomainError::InvalidMeasureQuantity)
+        );
+        assert_eq!(
+            Measure::new(f64::NAN, Unit::G),
+            Err(DomainError::InvalidMeasureQuantity)
+        );
+        assert_eq!(
+            Measure::new(f64::INFINITY, Unit::Ml),
+            Err(DomainError::InvalidMeasureQuantity)
+        );
     }
 
     #[test]
@@ -215,7 +227,10 @@ mod tests {
         assert!((vol_sum.quantity() - 1.25).abs() < 1e-6);
 
         let incompatible = a.try_add(vol_a);
-        assert!(matches!(incompatible, Err(DomainError::IncompatibleUnits(_, _))));
+        assert!(matches!(
+            incompatible,
+            Err(DomainError::IncompatibleUnits(_, _))
+        ));
     }
 
     #[test]

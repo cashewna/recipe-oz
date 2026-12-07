@@ -27,7 +27,10 @@ pub trait RecipeRepository: Send + Sync {
     async fn list(&self, filter: &RecipeFilter) -> Result<Vec<Recipe>, AppError>;
     async fn get_by_slug(&self, slug: &Slug) -> Result<Option<Recipe>, AppError>;
     async fn get_by_id(&self, id: RecipeId) -> Result<Option<Recipe>, AppError>;
-    async fn get_many_by_ids(&self, ids: &[RecipeId]) -> Result<HashMap<RecipeId, Recipe>, AppError>;
+    async fn get_many_by_ids(
+        &self,
+        ids: &[RecipeId],
+    ) -> Result<HashMap<RecipeId, Recipe>, AppError>;
     async fn save(&self, recipe: &Recipe) -> Result<(), AppError>;
 }
 

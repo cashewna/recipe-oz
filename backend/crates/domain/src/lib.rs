@@ -9,7 +9,7 @@ pub use error::DomainError;
 pub use ingredient::{Ingredient, IngredientId, StoreListing};
 pub use pantry_matcher::{PantryMatch, PantryMatcher};
 pub use recipe::{Recipe, RecipeId, RecipeIngredient, RecipeStatus, RecipeStep, Slug};
-pub use shopping_list::{AisleGroup, RecipeSelection, ShoppingList, ShoppingListBuilder, ShoppingListItem};
-pub use value_objects::{
-    Aisle, AuthorContext, DietaryTag, Measure, MoneyAud, Supermarket, Unit,
+pub use shopping_list::{
+    AisleGroup, RecipeSelection, ShoppingList, ShoppingListBuilder, ShoppingListItem,
 };
+pub use value_objects::{Aisle, AuthorContext, DietaryTag, Measure, MoneyAud, Supermarket, Unit};

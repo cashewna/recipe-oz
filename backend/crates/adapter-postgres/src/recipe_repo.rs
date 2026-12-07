@@ -137,7 +137,11 @@ impl PgRecipeRepository {
 #[async_trait]
 impl RecipeRepository for PgRecipeRepository {
     async fn list(&self, filter: &RecipeFilter) -> Result<Vec<Recipe>, AppError> {
-        let query = filter.query.as_deref().map(str::trim).filter(|s| !s.is_empty());
+        let query = filter
+            .query
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
         let supermarket = filter.supermarket.map(supermarket_to_str);
         let dietary_tag = filter.dietary_tag.map(dietary_to_str);
         let max_prep = filter.max_prep_minutes.map(|m| m as i16);
@@ -228,7 +232,10 @@ impl RecipeRepository for PgRecipeRepository {
         Ok(recipes.pop())
     }
 
-    async fn get_many_by_ids(&self, ids: &[RecipeId]) -> Result<HashMap<RecipeId, Recipe>, AppError> {
+    async fn get_many_by_ids(
+        &self,
+        ids: &[RecipeId],
+    ) -> Result<HashMap<RecipeId, Recipe>, AppError> {
         if ids.is_empty() {
             return Ok(HashMap::new());
         }

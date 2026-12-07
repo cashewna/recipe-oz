@@ -1,5 +1,5 @@
 use recipe_oz_adapter_postgres::{
-    run_migrations, PgIngredientRepository, PgReadinessCheck, PgRecipeRepository,
+    PgIngredientRepository, PgReadinessCheck, PgRecipeRepository, run_migrations,
 };
 use recipe_oz_application::{
     CreateRecipeInput, IngredientCatalogRepository, IngredientFilter, ReadinessCheck, RecipeFilter,
@@ -11,8 +11,8 @@ use recipe_oz_domain::{
 };
 use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
-use testcontainers::runners::AsyncRunner;
 use testcontainers::ImageExt;
+use testcontainers::runners::AsyncRunner;
 use testcontainers_modules::postgres::Postgres;
 
 #[tokio::test]
@@ -72,9 +72,11 @@ async fn migrations_seed_and_repository_roundtrip_work_against_postgres_18() {
         .await
         .unwrap();
     assert!(aldi_recipes.len() < all_recipes.len());
-    assert!(aldi_recipes
-        .iter()
-        .all(|r| r.slug.as_str() != "miso-glazed-tofu-stir-fry"));
+    assert!(
+        aldi_recipes
+            .iter()
+            .all(|r| r.slug.as_str() != "miso-glazed-tofu-stir-fry")
+    );
 
     let vegan_recipes = svc
         .list_recipes(RecipeFilter {

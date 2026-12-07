@@ -118,6 +118,8 @@ pub fn str_to_status(s: &str) -> Result<RecipeStatus, AppError> {
     match s {
         "draft" => Ok(RecipeStatus::Draft),
         "published" => Ok(RecipeStatus::Published),
-        other => Err(AppError::Internal(format!("unknown recipe status: {other}"))),
+        other => Err(AppError::Internal(format!(
+            "unknown recipe status: {other}"
+        ))),
     }
 }

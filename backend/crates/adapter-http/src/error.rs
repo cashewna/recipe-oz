@@ -1,6 +1,6 @@
+use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use axum::Json;
 use recipe_oz_application::AppError;
 use recipe_oz_domain::DomainError;
 use serde::Serialize;

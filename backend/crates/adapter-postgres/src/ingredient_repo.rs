@@ -1,4 +1,6 @@
-use crate::mapping::{aisle_to_str, str_to_aisle, str_to_dietary, str_to_supermarket, str_to_unit, supermarket_to_str};
+use crate::mapping::{
+    aisle_to_str, str_to_aisle, str_to_dietary, str_to_supermarket, str_to_unit, supermarket_to_str,
+};
 use async_trait::async_trait;
 use recipe_oz_application::{AppError, IngredientCatalogRepository, IngredientFilter};
 use recipe_oz_domain::{Ingredient, IngredientId, Measure, MoneyAud, StoreListing};
@@ -15,10 +17,7 @@ impl PgIngredientRepository {
         Self { pool }
     }
 
-    async fn hydrate_listings(
-        &self,
-        ingredients: &mut [Ingredient],
-    ) -> Result<(), AppError> {
+    async fn hydrate_listings(&self, ingredients: &mut [Ingredient]) -> Result<(), AppError> {
         if ingredients.is_empty() {
             return Ok(());
         }
@@ -85,7 +84,11 @@ impl IngredientCatalogRepository for PgIngredientRepository {
     async fn search(&self, filter: &IngredientFilter) -> Result<Vec<Ingredient>, AppError> {
         let aisle = filter.aisle.map(aisle_to_str);
         let supermarket = filter.supermarket.map(supermarket_to_str);
-        let query = filter.query.as_deref().map(str::trim).filter(|s| !s.is_empty());
+        let query = filter
+            .query
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
 
         let rows = sqlx::query(
             r#"

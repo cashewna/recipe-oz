@@ -1,16 +1,16 @@
 use async_trait::async_trait;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use recipe_oz_adapter_http::{build_router, AppState};
+use recipe_oz_adapter_http::{AppState, build_router};
 use recipe_oz_application::{
     AppError, IngredientCatalogRepository, IngredientFilter, ReadinessCheck, RecipeFilter,
     RecipeRepository, RecipeService,
 };
 use recipe_oz_domain::{
-    Aisle, DietaryTag, Ingredient, IngredientId, Measure, MoneyAud, Recipe, RecipeId,
-    RecipeStatus, Slug, StoreListing, Supermarket, Unit,
+    Aisle, DietaryTag, Ingredient, IngredientId, Measure, MoneyAud, Recipe, RecipeId, RecipeStatus,
+    Slug, StoreListing, Supermarket, Unit,
 };
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::RwLock;
@@ -30,14 +30,23 @@ impl RecipeRepository for FakeRecipeRepo {
     }
 
     async fn get_by_slug(&self, slug: &Slug) -> Result<Option<Recipe>, AppError> {
-        Ok(self.0.read().await.values().find(|r| &r.slug == slug).cloned())
+        Ok(self
+            .0
+            .read()
+            .await
+            .values()
+            .find(|r| &r.slug == slug)
+            .cloned())
     }
 
     async fn get_by_id(&self, id: RecipeId) -> Result<Option<Recipe>, AppError> {
         Ok(self.0.read().await.get(&id).cloned())
     }
 
-    async fn get_many_by_ids(&self, ids: &[RecipeId]) -> Result<HashMap<RecipeId, Recipe>, AppError> {
+    async fn get_many_by_ids(
+        &self,
+        ids: &[RecipeId],
+    ) -> Result<HashMap<RecipeId, Recipe>, AppError> {
         let guard = self.0.read().await;
         Ok(ids
             .iter()
@@ -118,14 +127,24 @@ async fn healthz_readyz_and_recipe_lifecycle_work_over_http() {
 
     let health = app
         .clone()
-        .oneshot(Request::builder().uri("/healthz").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri("/healthz")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(health.status(), StatusCode::OK);
 
     let ready = app
         .clone()
-        .oneshot(Request::builder().uri("/readyz").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri("/readyz")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
     assert_eq!(ready.status(), StatusCode::OK);

@@ -15,7 +15,7 @@ use recipe_oz_application::{
     UpdateRecipeInput,
 };
 use recipe_oz_domain::{AuthorContext, IngredientId, RecipeId, RecipeIngredient};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::HashSet;
 use std::sync::Arc;
 use tower_http::cors::CorsLayer;

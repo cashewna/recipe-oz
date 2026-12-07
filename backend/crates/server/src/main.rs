@@ -1,6 +1,6 @@
-use recipe_oz_adapter_http::{build_router, AppState};
+use recipe_oz_adapter_http::{AppState, build_router};
 use recipe_oz_adapter_postgres::{
-    run_migrations, PgIngredientRepository, PgReadinessCheck, PgRecipeRepository,
+    PgIngredientRepository, PgReadinessCheck, PgRecipeRepository, run_migrations,
 };
 use recipe_oz_application::RecipeService;
 use sqlx::postgres::PgPoolOptions;

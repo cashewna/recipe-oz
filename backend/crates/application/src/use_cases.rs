@@ -1,7 +1,5 @@
 use crate::error::AppError;
-use crate::ports::{
-    IngredientCatalogRepository, IngredientFilter, RecipeFilter, RecipeRepository,
-};
+use crate::ports::{IngredientCatalogRepository, IngredientFilter, RecipeFilter, RecipeRepository};
 use recipe_oz_domain::{
     AuthorContext, DietaryTag, Ingredient, IngredientId, PantryMatch, PantryMatcher, Recipe,
     RecipeId, RecipeIngredient, RecipeSelection, RecipeStep, ShoppingList, ShoppingListBuilder,
@@ -193,7 +191,10 @@ impl RecipeService {
         let found = self.ingredients.get_many_map(&ids).await?;
         for id in ids {
             if !found.contains_key(&id) {
-                return Err(AppError::NotFound(format!("ingredient '{}' not found", id.0)));
+                return Err(AppError::NotFound(format!(
+                    "ingredient '{}' not found",
+                    id.0
+                )));
             }
         }
         Ok(())
@@ -204,9 +205,7 @@ impl RecipeService {
 mod tests {
     use super::*;
     use async_trait::async_trait;
-    use recipe_oz_domain::{
-        Aisle, Measure, MoneyAud, RecipeStatus, StoreListing, Unit,
-    };
+    use recipe_oz_domain::{Aisle, Measure, MoneyAud, RecipeStatus, StoreListing, Unit};
     use std::collections::HashMap;
     use tokio::sync::RwLock;
 
@@ -229,11 +228,7 @@ mod tests {
             let mut out: Vec<Recipe> = guard
                 .values()
                 .filter(|r| filter.include_drafts || r.status == RecipeStatus::Published)
-                .filter(|r| {
-                    filter
-                        .max_prep_minutes
-                        .is_none_or(|m| r.prep_minutes <= m)
-                })
+                .filter(|r| filter.max_prep_minutes.is_none_or(|m| r.prep_minutes <= m))
                 .filter(|r| {
                     filter
                         .dietary_tag
@@ -389,7 +384,12 @@ mod tests {
             .unwrap();
 
         assert_eq!(draft.status, RecipeStatus::Draft);
-        assert!(svc.list_recipes(RecipeFilter::default()).await.unwrap().is_empty());
+        assert!(
+            svc.list_recipes(RecipeFilter::default())
+                .await
+                .unwrap()
+                .is_empty()
+        );
 
         let published = svc.publish_recipe(draft.id).await.unwrap();
         assert_eq!(published.status, RecipeStatus::Published);

@@ -202,7 +202,10 @@ mod tests {
         .unwrap();
 
         assert_eq!(recipe.status, RecipeStatus::Draft);
-        assert_eq!(recipe.publish(), Err(DomainError::MissingIngredientsToPublish));
+        assert_eq!(
+            recipe.publish(),
+            Err(DomainError::MissingIngredientsToPublish)
+        );
 
         recipe.ingredients.push(RecipeIngredient {
             ingredient_id: IngredientId::new(),

@@ -68,9 +68,7 @@ impl ShoppingListBuilder {
         let mut total = MoneyAud::zero();
 
         for (ingredient_id, needed_measure) in consolidated {
-            let ingredient = catalog
-                .get(&ingredient_id)
-                .ok_or(DomainError::NotFound)?;
+            let ingredient = catalog.get(&ingredient_id).ok_or(DomainError::NotFound)?;
 
             let chosen = pick_listing(&ingredient.listings, preferred_supermarket);
             let (chosen_supermarket, estimated_packs, estimated_cost_aud) = match chosen {
