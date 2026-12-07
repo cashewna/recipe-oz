@@ -1,0 +1,9 @@
+[package]
+name = "recipe-oz-domain"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
