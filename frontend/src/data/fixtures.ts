@@ -1,0 +1,370 @@
+import type { Aisle, DietaryTag, Ingredient, Measure, Recipe, StoreListing, Supermarket } from '@/types/domain';
+
+function makeListings(
+  packMeasure: Measure,
+  prices: { coles?: number; woolworths?: number; aldi?: number },
+  isStaple = false,
+): StoreListing[] {
+  const out: StoreListing[] = [];
+  if (prices.coles !== undefined) {
+    out.push({ supermarket: 'coles', packMeasure, priceCents: prices.coles, isStaple });
+  }
+  if (prices.woolworths !== undefined) {
+    out.push({ supermarket: 'woolworths', packMeasure, priceCents: prices.woolworths, isStaple });
+  }
+  if (prices.aldi !== undefined) {
+    out.push({ supermarket: 'aldi', packMeasure, priceCents: prices.aldi, isStaple });
+  }
+  return out;
+}
+
+function ing(
+  id: string,
+  name: string,
+  defaultAisle: Aisle,
+  dietaryFlags: DietaryTag[],
+  packMeasure: Measure,
+  prices: { coles?: number; woolworths?: number; aldi?: number },
+  isStaple = false,
+): Ingredient {
+  return {
+    id,
+    name,
+    defaultAisle,
+    dietaryFlags,
+    listings: makeListings(packMeasure, prices, isStaple),
+  };
+}
+
+const PLANT_ALL: DietaryTag[] = ['vegetarian', 'vegan', 'gluten_free', 'dairy_free', 'nut_free'];
+
+export const INGREDIENTS: Ingredient[] = [
+  ing('ing-01', 'Brown Onion', 'produce', PLANT_ALL, { quantity: 1000, unit: 'g' }, { coles: 290, woolworths: 300, aldi: 229 }, true),
+  ing('ing-02', 'Garlic Cloves', 'produce', PLANT_ALL, { quantity: 150, unit: 'g' }, { coles: 250, woolworths: 250, aldi: 199 }, true),
+  ing('ing-03', 'Baby Spinach', 'produce', PLANT_ALL, { quantity: 120, unit: 'g' }, { coles: 300, woolworths: 300, aldi: 249 }),
+  ing('ing-04', 'Sweet Potato', 'produce', PLANT_ALL, { quantity: 1000, unit: 'g' }, { coles: 390, woolworths: 400, aldi: 329 }),
+  ing('ing-05', 'Broccoli', 'produce', PLANT_ALL, { quantity: 1, unit: 'each' }, { coles: 240, woolworths: 250, aldi: 199 }),
+  ing('ing-06', 'Carrots', 'produce', PLANT_ALL, { quantity: 1000, unit: 'g' }, { coles: 250, woolworths: 250, aldi: 199 }),
+  ing('ing-08', 'Avocado', 'produce', PLANT_ALL, { quantity: 1, unit: 'each' }, { coles: 220, woolworths: 220, aldi: 179 }),
+  ing('ing-09', 'Lemon', 'produce', PLANT_ALL, { quantity: 1, unit: 'each' }, { coles: 120, woolworths: 120, aldi: 99 }),
+  ing('ing-10', 'Fresh Coriander', 'produce', PLANT_ALL, { quantity: 1, unit: 'bunch' }, { coles: 320, woolworths: 320, aldi: 249 }),
+  ing('ing-11', 'Cup Mushrooms', 'produce', PLANT_ALL, { quantity: 300, unit: 'g' }, { coles: 450, woolworths: 450, aldi: 379 }),
+  ing('ing-12', 'Cos Lettuce', 'produce', PLANT_ALL, { quantity: 1, unit: 'each' }, { coles: 350, woolworths: 350, aldi: 299 }),
+  ing('ing-13', 'Fresh Ginger', 'produce', PLANT_ALL, { quantity: 100, unit: 'g' }, { coles: 290, woolworths: 300, aldi: 249 }),
+  ing('ing-14', 'Red Capsicum', 'produce', PLANT_ALL, { quantity: 200, unit: 'g' }, { coles: 250, woolworths: 260, aldi: 199 }),
+  ing('ing-15', 'Chicken Thigh Fillets', 'meat_seafood', ['gluten_free', 'dairy_free', 'nut_free'], { quantity: 500, unit: 'g' }, { coles: 850, woolworths: 890, aldi: 749 }),
+  ing('ing-16', 'Beef Mince 3-Star', 'meat_seafood', ['gluten_free', 'dairy_free', 'nut_free'], { quantity: 500, unit: 'g' }, { coles: 850, woolworths: 890, aldi: 749 }),
+  ing('ing-17', 'Atlantic Salmon Fillets', 'meat_seafood', ['gluten_free', 'dairy_free', 'nut_free'], { quantity: 300, unit: 'g' }, { coles: 1350, woolworths: 1400, aldi: 1199 }),
+  ing('ing-18', 'Pork & Fennel Sausages', 'meat_seafood', ['dairy_free', 'nut_free'], { quantity: 500, unit: 'g' }, { coles: 800, woolworths: 850, aldi: 699 }),
+  ing('ing-19', 'Hot Roast Chicken', 'fridge_deli', ['gluten_free', 'dairy_free', 'nut_free'], { quantity: 1, unit: 'each' }, { coles: 1200, woolworths: 1250, aldi: 1099 }),
+  ing('ing-20', 'Firm Tofu', 'fridge_deli', PLANT_ALL, { quantity: 300, unit: 'g' }, { coles: 320, woolworths: 330, aldi: 269 }),
+  // Specialty item: Coles & Woolworths only (not at Aldi)
+  ing('ing-21', 'Basil Pesto Dip', 'fridge_deli', ['vegetarian', 'gluten_free'], { quantity: 190, unit: 'g' }, { coles: 450, woolworths: 460 }),
+  ing('ing-22', 'Free Range Eggs', 'dairy_eggs', ['vegetarian', 'gluten_free', 'dairy_free', 'nut_free'], { quantity: 12, unit: 'each' }, { coles: 580, woolworths: 590, aldi: 499 }),
+  ing('ing-23', 'Tasty Cheddar Cheese', 'dairy_eggs', ['vegetarian', 'gluten_free', 'nut_free'], { quantity: 250, unit: 'g' }, { coles: 480, woolworths: 500, aldi: 399 }),
+  ing('ing-24', 'Greek Style Yoghurt', 'dairy_eggs', ['vegetarian', 'gluten_free', 'nut_free'], { quantity: 500, unit: 'g' }, { coles: 400, woolworths: 420, aldi: 329 }),
+  ing('ing-25', 'Australian Fetta', 'dairy_eggs', ['vegetarian', 'gluten_free', 'nut_free'], { quantity: 180, unit: 'g' }, { coles: 450, woolworths: 450, aldi: 349 }),
+  ing('ing-26', 'Full Cream Milk', 'dairy_eggs', ['vegetarian', 'gluten_free', 'nut_free'], { quantity: 2, unit: 'L' }, { coles: 310, woolworths: 310, aldi: 289 }),
+  ing('ing-28', 'Sourdough Loaf', 'bakery', ['vegetarian', 'vegan', 'dairy_free', 'nut_free'], { quantity: 1, unit: 'each' }, { coles: 550, woolworths: 550, aldi: 449 }),
+  ing('ing-29', 'Penne Pasta', 'pantry', ['vegetarian', 'vegan', 'dairy_free', 'nut_free'], { quantity: 500, unit: 'g' }, { coles: 220, woolworths: 230, aldi: 149 }),
+  ing('ing-30', 'Spaghetti', 'pantry', ['vegetarian', 'vegan', 'dairy_free', 'nut_free'], { quantity: 500, unit: 'g' }, { coles: 220, woolworths: 230, aldi: 149 }),
+  ing('ing-31', 'Jasmine Rice', 'pantry', PLANT_ALL, { quantity: 1000, unit: 'g' }, { coles: 380, woolworths: 390, aldi: 299 }, true),
+  ing('ing-32', 'Arborio Risotto Rice', 'pantry', PLANT_ALL, { quantity: 500, unit: 'g' }, { coles: 380, woolworths: 390, aldi: 299 }),
+  ing('ing-33', 'Red Split Lentils', 'pantry', PLANT_ALL, { quantity: 500, unit: 'g' }, { coles: 280, woolworths: 290, aldi: 219 }),
+  ing('ing-35', 'Extra Virgin Olive Oil', 'pantry', PLANT_ALL, { quantity: 500, unit: 'ml' }, { coles: 950, woolworths: 980, aldi: 799 }, true),
+  ing('ing-36', 'Crushed Tomatoes', 'tinned_jarred', PLANT_ALL, { quantity: 1, unit: 'tin' }, { coles: 140, woolworths: 150, aldi: 115 }),
+  ing('ing-37', 'Chickpeas in Brine', 'tinned_jarred', PLANT_ALL, { quantity: 1, unit: 'tin' }, { coles: 130, woolworths: 135, aldi: 99 }),
+  ing('ing-38', 'Coconut Milk', 'tinned_jarred', PLANT_ALL, { quantity: 1, unit: 'tin' }, { coles: 200, woolworths: 210, aldi: 149 }),
+  ing('ing-39', 'Tuna in Springwater', 'tinned_jarred', ['gluten_free', 'dairy_free', 'nut_free'], { quantity: 185, unit: 'g' }, { coles: 230, woolworths: 240, aldi: 179 }),
+  ing('ing-40', 'Thai Green Curry Paste', 'tinned_jarred', ['gluten_free', 'dairy_free', 'nut_free'], { quantity: 1, unit: 'tin' }, { coles: 320, woolworths: 330, aldi: 249 }),
+  ing('ing-41', 'Soy Sauce', 'spices_condiments', ['vegetarian', 'vegan', 'dairy_free', 'nut_free'], { quantity: 500, unit: 'ml' }, { coles: 340, woolworths: 350, aldi: 249 }, true),
+  ing('ing-42', 'Australian Honey', 'spices_condiments', ['vegetarian', 'gluten_free', 'dairy_free', 'nut_free'], { quantity: 400, unit: 'g' }, { coles: 580, woolworths: 590, aldi: 479 }, true),
+  ing('ing-43', 'Ground Cumin', 'spices_condiments', PLANT_ALL, { quantity: 40, unit: 'g' }, { coles: 240, woolworths: 250, aldi: 149 }, true),
+  ing('ing-44', 'Smoked Paprika', 'spices_condiments', PLANT_ALL, { quantity: 40, unit: 'g' }, { coles: 240, woolworths: 250, aldi: 149 }, true),
+  ing('ing-45', 'Chicken Stock Liquid', 'spices_condiments', ['gluten_free', 'dairy_free', 'nut_free'], { quantity: 1, unit: 'L' }, { coles: 320, woolworths: 330, aldi: 229 }),
+  ing('ing-46', 'Frozen Peas', 'frozen', PLANT_ALL, { quantity: 500, unit: 'g' }, { coles: 250, woolworths: 260, aldi: 199 }),
+  // Specialty item: Coles & Woolworths only (not at Aldi)
+  ing('ing-47', 'White Miso Paste', 'spices_condiments', ['vegetarian', 'vegan', 'dairy_free', 'nut_free'], { quantity: 200, unit: 'g' }, { coles: 490, woolworths: 500 }),
+  ing('ing-48', 'Parmesan Cheese Grated', 'dairy_eggs', ['vegetarian', 'gluten_free', 'nut_free'], { quantity: 150, unit: 'g' }, { coles: 450, woolworths: 460, aldi: 369 }),
+];
+
+export const INGREDIENT_MAP: Record<string, Ingredient> = Object.fromEntries(
+  INGREDIENTS.map((item) => [item.id, item]),
+);
+
+export const RECIPES: Recipe[] = [
+  {
+    id: 'rec-01',
+    slug: 'coles-roast-chook-pesto-pasta',
+    title: 'Coles Roast Chook & Pesto Pasta',
+    summary: 'A 15-minute weeknight favourite using a hot roast chicken, basil pesto, and baby spinach.',
+    servings: 4,
+    prepMinutes: 5,
+    cookMinutes: 12,
+    dietaryTags: ['quick_under30_min'],
+    motif: 'pasta',
+    ingredients: [
+      { ingredientId: 'ing-29', measure: { quantity: 400, unit: 'g' } },
+      { ingredientId: 'ing-19', measure: { quantity: 1, unit: 'each' }, note: 'shredded' },
+      { ingredientId: 'ing-21', measure: { quantity: 150, unit: 'g' } },
+      { ingredientId: 'ing-03', measure: { quantity: 120, unit: 'g' } },
+      { ingredientId: 'ing-48', measure: { quantity: 50, unit: 'g' } },
+    ],
+    steps: [
+      { position: 1, instruction: 'Boil penne pasta in salted water until al dente, reserving 1/2 cup pasta water.' },
+      { position: 2, instruction: 'Toss drained pasta with shredded roast chicken, basil pesto, and baby spinach.' },
+      { position: 3, instruction: 'Splash in reserved pasta water to loosen sauce and top with grated parmesan.' },
+    ],
+  },
+  {
+    id: 'rec-02',
+    slug: 'aldi-budget-red-lentil-dhal',
+    title: 'Aldi Budget Red Lentil Dhal',
+    summary: 'Warming, protein-packed red lentil dhal simmered with coconut milk and cumin for under $3 a serve.',
+    servings: 4,
+    prepMinutes: 10,
+    cookMinutes: 25,
+    dietaryTags: ['vegan', 'vegetarian', 'gluten_free', 'budget_friendly'],
+    motif: 'curry',
+    ingredients: [
+      { ingredientId: 'ing-33', measure: { quantity: 300, unit: 'g' }, note: 'rinsed' },
+      { ingredientId: 'ing-01', measure: { quantity: 150, unit: 'g' }, note: 'diced' },
+      { ingredientId: 'ing-02', measure: { quantity: 15, unit: 'g' }, note: 'crushed' },
+      { ingredientId: 'ing-36', measure: { quantity: 1, unit: 'tin' } },
+      { ingredientId: 'ing-38', measure: { quantity: 1, unit: 'tin' } },
+      { ingredientId: 'ing-43', measure: { quantity: 2, unit: 'tsp' } },
+    ],
+    steps: [
+      { position: 1, instruction: 'Saute diced onion, garlic, and ground cumin in olive oil until fragrant.' },
+      { position: 2, instruction: 'Add rinsed red lentils, crushed tomatoes, and coconut milk.' },
+      { position: 3, instruction: 'Simmer gently for 20-25 minutes until lentils are creamy and tender.' },
+    ],
+  },
+  {
+    id: 'rec-03',
+    slug: 'honey-soy-salmon-rice-bowl',
+    title: 'Honey Soy Salmon Rice Bowl',
+    summary: 'Crispy-skinned Atlantic salmon glazed in honey and soy over steamed jasmine rice and broccoli.',
+    servings: 2,
+    prepMinutes: 10,
+    cookMinutes: 15,
+    dietaryTags: ['quick_under30_min', 'dairy_free'],
+    motif: 'salmon',
+    ingredients: [
+      { ingredientId: 'ing-17', measure: { quantity: 300, unit: 'g' } },
+      { ingredientId: 'ing-31', measure: { quantity: 200, unit: 'g' } },
+      { ingredientId: 'ing-05', measure: { quantity: 1, unit: 'each' }, note: 'florets' },
+      { ingredientId: 'ing-41', measure: { quantity: 30, unit: 'ml' } },
+      { ingredientId: 'ing-42', measure: { quantity: 20, unit: 'g' } },
+    ],
+    steps: [
+      { position: 1, instruction: 'Cook jasmine rice and steam broccoli florets until bright green.' },
+      { position: 2, instruction: 'Pan-sear salmon fillets skin-side down for 4 minutes, flip and glaze with honey and soy.' },
+      { position: 3, instruction: 'Serve salmon and pan glaze over rice and broccoli.' },
+    ],
+  },
+  {
+    id: 'rec-04',
+    slug: 'weeknight-beef-mince-san-choy-bow',
+    title: 'Weeknight Beef Mince San Choy Bow',
+    summary: 'Savoury soy-garlic beef mince served in crisp cos lettuce cups with fresh coriander.',
+    servings: 4,
+    prepMinutes: 10,
+    cookMinutes: 12,
+    dietaryTags: ['quick_under30_min', 'dairy_free'],
+    motif: 'bowl',
+    ingredients: [
+      { ingredientId: 'ing-16', measure: { quantity: 500, unit: 'g' } },
+      { ingredientId: 'ing-12', measure: { quantity: 1, unit: 'each' }, note: 'leaves separated' },
+      { ingredientId: 'ing-41', measure: { quantity: 45, unit: 'ml' } },
+      { ingredientId: 'ing-13', measure: { quantity: 20, unit: 'g' }, note: 'grated' },
+      { ingredientId: 'ing-10', measure: { quantity: 1, unit: 'bunch' } },
+    ],
+    steps: [
+      { position: 1, instruction: 'Brown beef mince over high heat with grated ginger until crisp.' },
+      { position: 2, instruction: 'Stir in soy sauce and cook 2 minutes until glazed.' },
+      { position: 3, instruction: 'Spoon into crisp cos lettuce cups and scatter with fresh coriander.' },
+    ],
+  },
+  {
+    id: 'rec-05',
+    slug: 'crispy-chickpea-sweet-potato-traybake',
+    title: 'Crispy Chickpea & Sweet Potato Traybake',
+    summary: 'Smoky roasted sweet potato and chickpeas tossed with baby spinach and lemony yoghurt.',
+    servings: 4,
+    prepMinutes: 10,
+    cookMinutes: 30,
+    dietaryTags: ['vegetarian', 'gluten_free', 'budget_friendly'],
+    motif: 'traybake',
+    ingredients: [
+      { ingredientId: 'ing-04', measure: { quantity: 600, unit: 'g' }, note: 'cubed' },
+      { ingredientId: 'ing-37', measure: { quantity: 1, unit: 'tin' }, note: 'drained' },
+      { ingredientId: 'ing-03', measure: { quantity: 100, unit: 'g' } },
+      { ingredientId: 'ing-24', measure: { quantity: 150, unit: 'g' } },
+      { ingredientId: 'ing-44', measure: { quantity: 2, unit: 'tsp' } },
+    ],
+    steps: [
+      { position: 1, instruction: 'Toss cubed sweet potato and drained chickpeas with olive oil and smoked paprika.' },
+      { position: 2, instruction: 'Roast at 200C for 25-30 minutes until golden and crisp.' },
+      { position: 3, instruction: 'Fold through baby spinach and serve with dollops of Greek yoghurt.' },
+    ],
+  },
+  {
+    id: 'rec-06',
+    slug: 'quick-aussie-tuna-mornay',
+    title: 'Quick Aussie Tuna Mornay',
+    summary: 'Creamy, cheesy baked tuna pasta with sweet frozen peas — pure Australian comfort food.',
+    servings: 4,
+    prepMinutes: 10,
+    cookMinutes: 20,
+    dietaryTags: ['budget_friendly'],
+    motif: 'pasta',
+    ingredients: [
+      { ingredientId: 'ing-29', measure: { quantity: 350, unit: 'g' } },
+      { ingredientId: 'ing-39', measure: { quantity: 370, unit: 'g' }, note: 'drained' },
+      { ingredientId: 'ing-26', measure: { quantity: 0.5, unit: 'L' } },
+      { ingredientId: 'ing-23', measure: { quantity: 150, unit: 'g' }, note: 'grated' },
+      { ingredientId: 'ing-46', measure: { quantity: 150, unit: 'g' } },
+    ],
+    steps: [
+      { position: 1, instruction: 'Cook penne pasta and stir frozen peas in for the final 2 minutes.' },
+      { position: 2, instruction: 'Whisk milk and cheese into a quick sauce, then fold in flaked tuna and pasta.' },
+      { position: 3, instruction: 'Top with extra cheddar and grill until bubbling and golden.' },
+    ],
+  },
+  {
+    id: 'rec-07',
+    slug: 'sausage-veggie-sheet-pan',
+    title: 'Sausage & Veggie Sheet Pan',
+    summary: 'Roast pork & fennel sausages with sweet potato, red capsicum, and brown onion on one tray.',
+    servings: 4,
+    prepMinutes: 10,
+    cookMinutes: 35,
+    dietaryTags: ['dairy_free', 'nut_free'],
+    motif: 'traybake',
+    ingredients: [
+      { ingredientId: 'ing-18', measure: { quantity: 500, unit: 'g' } },
+      { ingredientId: 'ing-04', measure: { quantity: 500, unit: 'g' } },
+      { ingredientId: 'ing-14', measure: { quantity: 200, unit: 'g' } },
+      { ingredientId: 'ing-01', measure: { quantity: 150, unit: 'g' }, note: 'wedges' },
+    ],
+    steps: [
+      { position: 1, instruction: 'Arrange sausages, sweet potato, capsicum, and onion wedges on a lined baking tray.' },
+      { position: 2, instruction: 'Drizzle with olive oil and roast at 200C for 35 minutes, turning once.' },
+    ],
+  },
+  {
+    id: 'rec-08',
+    slug: 'creamy-mushroom-spinach-risotto',
+    title: 'Creamy Mushroom & Spinach Risotto',
+    summary: 'Rich Arborio risotto with cup mushrooms, parmesan, and wilted baby spinach.',
+    servings: 4,
+    prepMinutes: 10,
+    cookMinutes: 30,
+    dietaryTags: ['vegetarian', 'gluten_free'],
+    motif: 'risotto',
+    ingredients: [
+      { ingredientId: 'ing-32', measure: { quantity: 350, unit: 'g' } },
+      { ingredientId: 'ing-11', measure: { quantity: 300, unit: 'g' }, note: 'sliced' },
+      { ingredientId: 'ing-45', measure: { quantity: 1, unit: 'L' } },
+      { ingredientId: 'ing-03', measure: { quantity: 100, unit: 'g' } },
+      { ingredientId: 'ing-48', measure: { quantity: 60, unit: 'g' } },
+    ],
+    steps: [
+      { position: 1, instruction: 'Saute sliced cup mushrooms until browned, then stir in Arborio rice.' },
+      { position: 2, instruction: 'Ladle in warm chicken stock gradually until rice is tender and creamy.' },
+      { position: 3, instruction: 'Fold through baby spinach and parmesan before serving.' },
+    ],
+  },
+  {
+    id: 'rec-09',
+    slug: 'thai-green-chicken-curry',
+    title: 'Thai Green Chicken Curry',
+    summary: 'Fragrant green curry with chicken thigh fillets, broccoli, and jasmine rice.',
+    servings: 4,
+    prepMinutes: 10,
+    cookMinutes: 20,
+    dietaryTags: ['gluten_free', 'dairy_free'],
+    motif: 'curry',
+    ingredients: [
+      { ingredientId: 'ing-15', measure: { quantity: 500, unit: 'g' }, note: 'sliced' },
+      { ingredientId: 'ing-40', measure: { quantity: 1, unit: 'tin' } },
+      { ingredientId: 'ing-38', measure: { quantity: 1, unit: 'tin' } },
+      { ingredientId: 'ing-05', measure: { quantity: 1, unit: 'each' } },
+      { ingredientId: 'ing-31', measure: { quantity: 300, unit: 'g' } },
+    ],
+    steps: [
+      { position: 1, instruction: 'Cook green curry paste in a splash of coconut milk until aromatic.' },
+      { position: 2, instruction: 'Add sliced chicken thigh, remaining coconut milk, and broccoli florets.' },
+      { position: 3, instruction: 'Simmer 15 minutes and serve with steamed jasmine rice.' },
+    ],
+  },
+  {
+    id: 'rec-10',
+    slug: 'avocado-fetta-smashed-toast',
+    title: 'Avocado & Fetta Smashed Toast',
+    summary: 'Cafe-style smashed avo on toasted sourdough with lemon, fetta, and poached eggs.',
+    servings: 2,
+    prepMinutes: 8,
+    cookMinutes: 5,
+    dietaryTags: ['vegetarian', 'quick_under30_min'],
+    motif: 'toast',
+    ingredients: [
+      { ingredientId: 'ing-28', measure: { quantity: 1, unit: 'each' }, note: '4 thick slices' },
+      { ingredientId: 'ing-08', measure: { quantity: 2, unit: 'each' } },
+      { ingredientId: 'ing-25', measure: { quantity: 80, unit: 'g' }, note: 'crumbled' },
+      { ingredientId: 'ing-09', measure: { quantity: 1, unit: 'each' }, note: 'juiced' },
+      { ingredientId: 'ing-22', measure: { quantity: 4, unit: 'each' } },
+    ],
+    steps: [
+      { position: 1, instruction: 'Toast sourdough slices and poach eggs in simmering water.' },
+      { position: 2, instruction: 'Smash avocado with lemon juice, spread on toast, and top with fetta and eggs.' },
+    ],
+  },
+  {
+    id: 'rec-11',
+    slug: 'spaghetti-bolognese-classic',
+    title: 'Spaghetti Bolognese Classic',
+    summary: 'Family-friendly beef mince bolognese with crushed tomatoes, carrots, garlic, and parmesan.',
+    servings: 4,
+    prepMinutes: 15,
+    cookMinutes: 30,
+    dietaryTags: ['nut_free', 'budget_friendly'],
+    motif: 'pasta',
+    ingredients: [
+      { ingredientId: 'ing-16', measure: { quantity: 500, unit: 'g' } },
+      { ingredientId: 'ing-30', measure: { quantity: 400, unit: 'g' } },
+      { ingredientId: 'ing-36', measure: { quantity: 2, unit: 'tin' } },
+      { ingredientId: 'ing-06', measure: { quantity: 150, unit: 'g' }, note: 'grated' },
+      { ingredientId: 'ing-01', measure: { quantity: 150, unit: 'g' } },
+    ],
+    steps: [
+      { position: 1, instruction: 'Saute onion and grated carrot, then brown beef mince.' },
+      { position: 2, instruction: 'Pour in crushed tomatoes and simmer 25 minutes; serve over spaghetti.' },
+    ],
+  },
+  {
+    id: 'rec-12',
+    slug: 'miso-glazed-tofu-stir-fry',
+    title: 'Miso Glazed Tofu Stir-Fry',
+    summary: 'Golden pan-seared firm tofu tossed with broccoli, capsicum, and white miso glaze.',
+    servings: 2,
+    prepMinutes: 10,
+    cookMinutes: 15,
+    dietaryTags: ['vegan', 'vegetarian', 'quick_under30_min'],
+    motif: 'stirfry',
+    ingredients: [
+      { ingredientId: 'ing-20', measure: { quantity: 300, unit: 'g' }, note: 'cubed' },
+      { ingredientId: 'ing-47', measure: { quantity: 40, unit: 'g' } },
+      { ingredientId: 'ing-05', measure: { quantity: 1, unit: 'each' } },
+      { ingredientId: 'ing-14', measure: { quantity: 150, unit: 'g' } },
+      { ingredientId: 'ing-31', measure: { quantity: 200, unit: 'g' } },
+    ],
+    steps: [
+      { position: 1, instruction: 'Pan-fry cubed tofu until golden, then stir-fry broccoli and capsicum.' },
+      { position: 2, instruction: 'Whisk white miso paste with warm water, toss through stir-fry, and serve with rice.' },
+    ],
+  },
+];
+
+export const ALL_SUPERMARKETS: Supermarket[] = ['coles', 'woolworths', 'aldi'];
