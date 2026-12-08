@@ -101,6 +101,7 @@ export const RECIPES: Recipe[] = [
     servings: 4,
     prepMinutes: 5,
     cookMinutes: 12,
+    status: 'published',
     dietaryTags: ['quick_under30_min'],
     motif: 'pasta',
     ingredients: [
@@ -124,6 +125,7 @@ export const RECIPES: Recipe[] = [
     servings: 4,
     prepMinutes: 10,
     cookMinutes: 25,
+    status: 'published',
     dietaryTags: ['vegan', 'vegetarian', 'gluten_free', 'budget_friendly'],
     motif: 'curry',
     ingredients: [
@@ -148,6 +150,7 @@ export const RECIPES: Recipe[] = [
     servings: 2,
     prepMinutes: 10,
     cookMinutes: 15,
+    status: 'published',
     dietaryTags: ['quick_under30_min', 'dairy_free'],
     motif: 'salmon',
     ingredients: [
@@ -171,6 +174,7 @@ export const RECIPES: Recipe[] = [
     servings: 4,
     prepMinutes: 10,
     cookMinutes: 12,
+    status: 'published',
     dietaryTags: ['quick_under30_min', 'dairy_free'],
     motif: 'bowl',
     ingredients: [
@@ -194,6 +198,7 @@ export const RECIPES: Recipe[] = [
     servings: 4,
     prepMinutes: 10,
     cookMinutes: 30,
+    status: 'published',
     dietaryTags: ['vegetarian', 'gluten_free', 'budget_friendly'],
     motif: 'traybake',
     ingredients: [
@@ -217,6 +222,7 @@ export const RECIPES: Recipe[] = [
     servings: 4,
     prepMinutes: 10,
     cookMinutes: 20,
+    status: 'published',
     dietaryTags: ['budget_friendly'],
     motif: 'pasta',
     ingredients: [
@@ -240,6 +246,7 @@ export const RECIPES: Recipe[] = [
     servings: 4,
     prepMinutes: 10,
     cookMinutes: 35,
+    status: 'published',
     dietaryTags: ['dairy_free', 'nut_free'],
     motif: 'traybake',
     ingredients: [
@@ -261,6 +268,7 @@ export const RECIPES: Recipe[] = [
     servings: 4,
     prepMinutes: 10,
     cookMinutes: 30,
+    status: 'published',
     dietaryTags: ['vegetarian', 'gluten_free'],
     motif: 'risotto',
     ingredients: [
@@ -284,6 +292,7 @@ export const RECIPES: Recipe[] = [
     servings: 4,
     prepMinutes: 10,
     cookMinutes: 20,
+    status: 'published',
     dietaryTags: ['gluten_free', 'dairy_free'],
     motif: 'curry',
     ingredients: [
@@ -307,6 +316,7 @@ export const RECIPES: Recipe[] = [
     servings: 2,
     prepMinutes: 8,
     cookMinutes: 5,
+    status: 'published',
     dietaryTags: ['vegetarian', 'quick_under30_min'],
     motif: 'toast',
     ingredients: [
@@ -329,6 +339,7 @@ export const RECIPES: Recipe[] = [
     servings: 4,
     prepMinutes: 15,
     cookMinutes: 30,
+    status: 'published',
     dietaryTags: ['nut_free', 'budget_friendly'],
     motif: 'pasta',
     ingredients: [
@@ -351,6 +362,7 @@ export const RECIPES: Recipe[] = [
     servings: 2,
     prepMinutes: 10,
     cookMinutes: 15,
+    status: 'published',
     dietaryTags: ['vegan', 'vegetarian', 'quick_under30_min'],
     motif: 'stirfry',
     ingredients: [

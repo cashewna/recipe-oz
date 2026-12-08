@@ -65,6 +65,18 @@ export interface RecipeStep {
   instruction: string;
 }
 
+export type RecipeStatus = 'draft' | 'published';
+
+export type RecipeMotif =
+  | 'pasta'
+  | 'curry'
+  | 'salmon'
+  | 'bowl'
+  | 'traybake'
+  | 'toast'
+  | 'risotto'
+  | 'stirfry';
+
 export interface Recipe {
   id: string;
   slug: string;
@@ -73,10 +85,11 @@ export interface Recipe {
   servings: number;
   prepMinutes: number;
   cookMinutes: number;
+  status: RecipeStatus;
   dietaryTags: DietaryTag[];
   ingredients: RecipeIngredient[];
   steps: RecipeStep[];
-  motif: 'pasta' | 'curry' | 'salmon' | 'bowl' | 'traybake' | 'toast' | 'risotto' | 'stirfry';
+  motif: RecipeMotif;
 }
 
 export interface PantryMatch {
@@ -163,6 +176,30 @@ export const AISLE_LABELS: Record<Aisle, string> = {
   fridge_deli: 'Fridge & Deli',
   other: 'Other',
 };
+
+export const ALL_UNITS: Unit[] = [
+  'g',
+  'kg',
+  'ml',
+  'L',
+  'tsp',
+  'tbsp',
+  'cup',
+  'each',
+  'bunch',
+  'tin',
+  'pkt',
+];
+
+export const ALL_DIETARY_TAGS: DietaryTag[] = [
+  'vegetarian',
+  'vegan',
+  'gluten_free',
+  'dairy_free',
+  'nut_free',
+  'quick_under30_min',
+  'budget_friendly',
+];
 
 export const DIETARY_LABELS: Record<DietaryTag, string> = {
   vegetarian: 'Vegetarian',
