@@ -1,5 +1,7 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
+import type { RecipeInput } from '@/api/client';
 import { DishArtwork } from '@/components/DishArtwork';
+import { RecipeEditorModal } from '@/components/RecipeEditorModal';
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -8,8 +10,10 @@ import {
   LayoutGridIcon,
   ListIcon,
   MinusIcon,
+  PencilIcon,
   PlusIcon,
   SearchIcon,
+  SendIcon,
   ShoppingBagIcon,
   SparklesIcon,
   TrashIcon,
@@ -44,6 +48,8 @@ const DIET_OPTIONS: DietaryTag[] = [
 
 export function RecipeOzApp(props: { state: AppState }) {
   const [addedFeedback, setAddedFeedback] = createSignal(false);
+  const [editorTarget, setEditorTarget] = createSignal<Recipe | null | undefined>(undefined);
+  const [publishError, setPublishError] = createSignal<string | null>(null);
 
   const ingredientsByAisle = createMemo(() => {
     const items = props.state.ingredients();
@@ -62,6 +68,24 @@ export function RecipeOzApp(props: { state: AppState }) {
     props.state.addToShoppingList(recipe.id, props.state.getRecipeServings(recipe));
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 1800);
+  }
+
+  async function handleEditorSave(input: RecipeInput, publishNow: boolean) {
+    const target = editorTarget();
+    if (target) {
+      await props.state.saveEditedRecipe(target.id, input, publishNow);
+    } else {
+      await props.state.saveNewRecipe(input, publishNow);
+    }
+  }
+
+  async function handlePublish(recipeId: string) {
+    setPublishError(null);
+    try {
+      await props.state.publishDraftRecipe(recipeId);
+    } catch (err) {
+      setPublishError(err instanceof Error ? err.message : 'Failed to publish recipe.');
+    }
   }
 
   return (
@@ -165,14 +189,48 @@ export function RecipeOzApp(props: { state: AppState }) {
               );
             return (
               <div class="space-y-6">
-                <button
-                  type="button"
-                  onClick={() => props.state.setSelectedRecipeId(null)}
-                  class="inline-flex items-center gap-2 rounded-full bg-[#EAE1D3] px-4 py-2 text-xs font-bold text-[#2D5A43] hover:bg-[#DED4C4] cursor-pointer"
-                >
-                  <ArrowLeftIcon class="h-4 w-4" />
-                  All Recipes
-                </button>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPublishError(null);
+                      props.state.setSelectedRecipeId(null);
+                    }}
+                    class="inline-flex items-center gap-2 rounded-full bg-[#EAE1D3] px-4 py-2 text-xs font-bold text-[#2D5A43] hover:bg-[#DED4C4] cursor-pointer"
+                  >
+                    <ArrowLeftIcon class="h-4 w-4" />
+                    All Recipes
+                  </button>
+
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditorTarget(recipe())}
+                      class="inline-flex items-center gap-1.5 rounded-full bg-[#EAE1D3] px-4 py-2 text-xs font-bold text-[#3D4B40] hover:bg-[#DED4C4] cursor-pointer"
+                    >
+                      <PencilIcon class="h-3.5 w-3.5" />
+                      Edit
+                    </button>
+                    <Show when={recipe().status === 'draft'}>
+                      <button
+                        type="button"
+                        onClick={() => void handlePublish(recipe().id)}
+                        class="inline-flex items-center gap-1.5 rounded-full bg-[#2D5A43] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#244936] cursor-pointer"
+                      >
+                        <SendIcon class="h-3.5 w-3.5" />
+                        Publish Recipe
+                      </button>
+                    </Show>
+                  </div>
+                </div>
+
+                <Show when={publishError()}>
+                  {(msg) => (
+                    <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-800">
+                      {msg()}
+                    </div>
+                  )}
+                </Show>
 
                 <div class="overflow-hidden rounded-3xl bg-[#FFFBF5] shadow-md border border-[#E5DCCD]">
                   <div class="grid lg:grid-cols-12">
@@ -392,27 +450,38 @@ export function RecipeOzApp(props: { state: AppState }) {
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2">
-                <For each={DIET_OPTIONS}>
-                  {(tag) => (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        props.state.setSelectedDiet(
-                          props.state.selectedDiet() === tag ? null : tag,
-                        )
-                      }
-                      class={{
-                        'rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer': true,
-                        'bg-[#C45E32] text-white': props.state.selectedDiet() === tag,
-                        'bg-[#F4EFE6] text-[#4F5B51] hover:bg-[#EAE1D3]':
-                          props.state.selectedDiet() !== tag,
-                      }}
-                    >
-                      {DIETARY_LABELS[tag]}
-                    </button>
-                  )}
-                </For>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <For each={DIET_OPTIONS}>
+                    {(tag) => (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          props.state.setSelectedDiet(
+                            props.state.selectedDiet() === tag ? null : tag,
+                          )
+                        }
+                        class={{
+                          'rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer': true,
+                          'bg-[#C45E32] text-white': props.state.selectedDiet() === tag,
+                          'bg-[#F4EFE6] text-[#4F5B51] hover:bg-[#EAE1D3]':
+                            props.state.selectedDiet() !== tag,
+                        }}
+                      >
+                        {DIETARY_LABELS[tag]}
+                      </button>
+                    )}
+                  </For>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setEditorTarget(null)}
+                  class="inline-flex items-center gap-1.5 rounded-full bg-[#2D5A43] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#244936] cursor-pointer"
+                >
+                  <PlusIcon class="h-3.5 w-3.5" />
+                  New Recipe
+                </button>
               </div>
             </div>
 
@@ -782,6 +851,15 @@ export function RecipeOzApp(props: { state: AppState }) {
           </div>
         </Show>
       </main>
+
+      <Show when={editorTarget() !== undefined}>
+        <RecipeEditorModal
+          recipe={editorTarget() ?? null}
+          ingredients={props.state.ingredients()}
+          onClose={() => setEditorTarget(undefined)}
+          onSave={handleEditorSave}
+        />
+      </Show>
     </div>
   );
 }
