@@ -1,0 +1,15 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: recipe-oz-db
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18
+  bootstrap:
+    initdb:
+      database: recipe_oz
+      owner: recipe_oz
+  storage:
+    size: 5Gi
+  monitoring:
+    enablePodMonitor: true

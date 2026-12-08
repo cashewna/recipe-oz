@@ -1,0 +1,15 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata:
+  name: recipe-oz-db-pooler-rw
+spec:
+  cluster:
+    name: recipe-oz-db
+  instances: 1
+  type: rw
+  pgbouncer:
+    poolMode: transaction
+    parameters:
+      max_client_conn: "500"
+      default_pool_size: "25"
+      max_prepared_statements: "100"

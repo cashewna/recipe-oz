@@ -1,0 +1,116 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: recipe-oz
+
+resources:
+  - ../../base
+  - pdb.yaml
+
+patches:
+  - target:
+      group: postgresql.cnpg.io
+      version: v1
+      kind: Cluster
+      name: recipe-oz-db
+    patch: |-
+      apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      metadata:
+        name: recipe-oz-db
+      spec:
+        instances: 3
+        primaryUpdateStrategy: unsupervised
+        affinity:
+          podAntiAffinityType: preferred
+        storage:
+          size: 20Gi
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: "1"
+            memory: 2Gi
+  - target:
+      group: postgresql.cnpg.io
+      version: v1
+      kind: Pooler
+      name: recipe-oz-db-pooler-rw
+    patch: |-
+      apiVersion: postgresql.cnpg.io/v1
+      kind: Pooler
+      metadata:
+        name: recipe-oz-db-pooler-rw
+      spec:
+        instances: 2
+  # Run migrations directly against recipe-oz-db-rw before rollout to avoid
+  # session advisory locks on the PgBouncer transaction pooler.
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: recipe-oz-backend
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+      - op: replace
+        path: /spec/template/spec/containers/0/env
+        value:
+          - name: DB_USER
+            valueFrom:
+              secretKeyRef:
+                name: recipe-oz-db-app
+                key: username
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: recipe-oz-db-app
+                key: password
+          - name: DB_NAME
+            valueFrom:
+              secretKeyRef:
+                name: recipe-oz-db-app
+                key: dbname
+          - name: DATABASE_URL
+            value: postgres://$(DB_USER):$(DB_PASSWORD)@recipe-oz-db-pooler-rw:5432/$(DB_NAME)?sslmode=require
+          - name: BIND_ADDR
+            value: 0.0.0.0:3000
+          - name: RUN_MIGRATIONS
+            value: "false"
+          - name: RUST_LOG
+            value: info
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 250m
+            memory: 256Mi
+          limits:
+            cpu: "1"
+            memory: 1Gi
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: recipe-oz-frontend
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+  - target:
+      group: networking.k8s.io
+      version: v1
+      kind: Ingress
+      name: recipe-oz
+    patch: |-
+      - op: add
+        path: /spec/rules/0/host
+        value: recipe-oz.example.com.au
+      - op: add
+        path: /spec/tls
+        value:
+          - hosts:
+              - recipe-oz.example.com.au
+            secretName: recipe-oz-tls

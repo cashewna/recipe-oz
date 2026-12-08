@@ -1,0 +1,41 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: recipe-oz-dev
+
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: Namespace
+      name: recipe-oz
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: recipe-oz-dev
+  - target:
+      group: postgresql.cnpg.io
+      version: v1
+      kind: Cluster
+      name: recipe-oz-db
+    patch: |-
+      apiVersion: postgresql.cnpg.io/v1
+      kind: Cluster
+      metadata:
+        name: recipe-oz-db
+      spec:
+        instances: 1
+        storage:
+          size: 2Gi
+        monitoring:
+          enablePodMonitor: false
+  - target:
+      group: networking.k8s.io
+      version: v1
+      kind: Ingress
+      name: recipe-oz
+    patch: |-
+      - op: add
+        path: /spec/rules/0/host
+        value: recipe-oz.local
