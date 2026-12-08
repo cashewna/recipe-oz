@@ -5,6 +5,8 @@ import {
   CheckIcon,
   ChefHatIcon,
   ClockIcon,
+  LayoutGridIcon,
+  ListIcon,
   MinusIcon,
   PlusIcon,
   SearchIcon,
@@ -40,16 +42,21 @@ const DIET_OPTIONS: DietaryTag[] = [
   'dairy_free',
 ];
 
-export function DraftC(props: { state: AppState }) {
+export function RecipeOzApp(props: { state: AppState }) {
   const [addedFeedback, setAddedFeedback] = createSignal(false);
 
   const ingredientsByAisle = createMemo(() => {
+    const items = props.state.ingredients();
     return AISLE_ORDER.map((aisle) => ({
       aisle,
       label: AISLE_LABELS[aisle],
-      items: props.state.ingredients.filter((i) => i.defaultAisle === aisle),
+      items: items.filter((i) => i.defaultAisle === aisle),
     })).filter((g) => g.items.length > 0);
   });
+
+  const recipeLookup = createMemo<Record<string, Recipe>>(() =>
+    Object.fromEntries(props.state.allRecipes().map((r) => [r.id, r])),
+  );
 
   function handleAdd(recipe: Recipe) {
     props.state.addToShoppingList(recipe.id, props.state.getRecipeServings(recipe));
@@ -58,28 +65,43 @@ export function DraftC(props: { state: AppState }) {
   }
 
   return (
-    <div class="font-expressive min-h-screen bg-[#F4EFE6] text-[#1D241E] pb-28">
+    <div class="font-expressive min-h-screen bg-[#F4EFE6] text-[#1D241E] pb-16">
       {/* Expressive M3 Tonal Header */}
       <header class="bg-[#EAE1D3] border-b border-[#D5C9B6]">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <button
-            type="button"
-            onClick={() => {
-              props.state.setSelectedRecipeId(null);
-              props.state.setActiveView('browse');
-            }}
-            class="flex items-center gap-3 cursor-pointer text-left"
-          >
-            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#2D5A43] text-white shadow-sm">
-              <ChefHatIcon class="h-6 w-6" />
-            </div>
-            <div>
-              <div class="text-xl font-extrabold tracking-tight text-[#1D241E]">Recipe Oz</div>
-              <div class="text-xs font-medium text-[#526055]">
-                Eucalyptus &amp; Sandstone Kitchen
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                props.state.setSelectedRecipeId(null);
+                props.state.setActiveView('browse');
+              }}
+              class="flex items-center gap-3 cursor-pointer text-left"
+            >
+              <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#2D5A43] text-white shadow-sm">
+                <ChefHatIcon class="h-6 w-6" />
               </div>
-            </div>
-          </button>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xl font-extrabold tracking-tight text-[#1D241E]">
+                    Recipe Oz
+                  </span>
+                  <span
+                    class={{
+                      'rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider': true,
+                      'bg-[#E3EDE6] text-[#2D5A43]': props.state.dataSource() === 'api',
+                      'bg-[#DED4C4] text-[#526055]': props.state.dataSource() === 'fixtures',
+                    }}
+                  >
+                    {props.state.dataSource() === 'api' ? 'Live API' : 'Demo Mode'}
+                  </span>
+                </div>
+                <div class="text-xs font-medium text-[#526055]">
+                  Eucalyptus &amp; Sandstone Kitchen
+                </div>
+              </div>
+            </button>
+          </div>
 
           {/* M3 Tonal Pill Navigation */}
           <nav class="flex items-center gap-2 rounded-full bg-[#DED4C4] p-1.5">
@@ -138,7 +160,7 @@ export function DraftC(props: { state: AppState }) {
             const servings = () => props.state.getRecipeServings(recipe());
             const totalCost = () =>
               Math.round(
-                (estimateRecipeCostCents(recipe(), props.state.ingredientMap) * servings()) /
+                (estimateRecipeCostCents(recipe(), props.state.ingredientMap()) * servings()) /
                   recipe().servings,
               );
             return (
@@ -159,7 +181,12 @@ export function DraftC(props: { state: AppState }) {
                     </div>
                     <div class="p-6 sm:p-8 lg:col-span-7 space-y-5">
                       <div class="flex flex-wrap gap-2">
-                        <For each={getRecipeSupermarkets(recipe(), props.state.ingredientMap)}>
+                        <Show when={recipe().status === 'draft'}>
+                          <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 border border-amber-300">
+                            Draft
+                          </span>
+                        </Show>
+                        <For each={getRecipeSupermarkets(recipe(), props.state.ingredientMap())}>
                           {(s) => (
                             <span class="rounded-full bg-[#E3EDE6] px-3 py-1 text-xs font-bold text-[#2D5A43]">
                               {SUPERMARKET_META[s].name}
@@ -238,7 +265,7 @@ export function DraftC(props: { state: AppState }) {
                     <ul class="space-y-2.5">
                       <For each={recipe().ingredients}>
                         {(ri) => {
-                          const ing = () => props.state.ingredientMap[ri.ingredientId];
+                          const ing = () => props.state.ingredientMap()[ri.ingredientId];
                           const scaled = () =>
                             scaleMeasure(ri.measure, recipe().servings, servings());
                           const best = () =>
@@ -247,7 +274,10 @@ export function DraftC(props: { state: AppState }) {
                             <li class="flex items-center justify-between rounded-2xl bg-[#F4EFE6] px-4 py-2.5 text-sm">
                               <div>
                                 <strong class="text-[#2D5A43]">{formatMeasure(scaled())}</strong>{' '}
-                                <span class="font-medium">{ing()?.name}</span>
+                                <span class="font-medium">{ing()?.name ?? 'Ingredient'}</span>
+                                <Show when={ri.note}>
+                                  <span class="text-xs text-[#6E7A70]"> ({ri.note})</span>
+                                </Show>
                               </div>
                               <Show when={best()}>
                                 {(b) => (
@@ -302,7 +332,7 @@ export function DraftC(props: { state: AppState }) {
                     class="w-full rounded-full bg-[#F4EFE6] py-2.5 pl-11 pr-4 text-sm text-[#1D241E] placeholder:text-[#7B877D] focus:outline-none focus:ring-2 focus:ring-[#2D5A43]"
                   />
                 </div>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <For each={ALL_SUPERMARKETS}>
                     {(store) => {
                       const active = () => props.state.selectedSupermarket() === store;
@@ -323,6 +353,42 @@ export function DraftC(props: { state: AppState }) {
                       );
                     }}
                   </For>
+
+                  {/* Card / List View Toggle */}
+                  <div
+                    role="group"
+                    aria-label="Recipes view mode"
+                    class="ml-auto flex items-center rounded-full bg-[#EAE1D3] p-1"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => props.state.setRecipesViewMode('grid')}
+                      class={{
+                        'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer': true,
+                        'bg-[#2D5A43] text-white shadow-xs':
+                          props.state.recipesViewMode() === 'grid',
+                        'text-[#3D4B40] hover:text-[#1D241E]':
+                          props.state.recipesViewMode() !== 'grid',
+                      }}
+                    >
+                      <LayoutGridIcon class="h-3.5 w-3.5" />
+                      <span>Cards</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => props.state.setRecipesViewMode('list')}
+                      class={{
+                        'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer': true,
+                        'bg-[#2D5A43] text-white shadow-xs':
+                          props.state.recipesViewMode() === 'list',
+                        'text-[#3D4B40] hover:text-[#1D241E]':
+                          props.state.recipesViewMode() !== 'list',
+                      }}
+                    >
+                      <ListIcon class="h-3.5 w-3.5" />
+                      <span>List</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -350,53 +416,136 @@ export function DraftC(props: { state: AppState }) {
               </div>
             </div>
 
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              <For each={props.state.filteredRecipes()}>
-                {(recipe) => {
-                  const perServe = () =>
-                    Math.round(
-                      estimateRecipeCostCents(recipe, props.state.ingredientMap) / recipe.servings,
-                    );
-                  const stores = () => getRecipeSupermarkets(recipe, props.state.ingredientMap);
-                  return (
-                    <div
-                      onClick={() => props.state.openRecipe(recipe.id)}
-                      class="group cursor-pointer overflow-hidden rounded-3xl bg-[#FFFBF5] border border-[#E5DCCD] shadow-xs transition hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between"
-                    >
-                      <div>
-                        <DishArtwork recipe={recipe} class="aspect-[16/10] w-full" />
-                        <div class="p-5 space-y-2.5">
-                          <div class="flex items-center justify-between text-xs font-bold text-[#2D5A43]">
-                            <span class="inline-flex items-center gap-1 rounded-full bg-[#E3EDE6] px-2.5 py-0.5">
+            <Show
+              when={props.state.recipesViewMode() === 'grid'}
+              fallback={
+                <div class="space-y-3">
+                  <For each={props.state.filteredRecipes()}>
+                    {(recipe) => {
+                      const perServe = () =>
+                        Math.round(
+                          estimateRecipeCostCents(recipe, props.state.ingredientMap()) /
+                            recipe.servings,
+                        );
+                      const stores = () =>
+                        getRecipeSupermarkets(recipe, props.state.ingredientMap());
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => props.state.openRecipe(recipe.id)}
+                          class="group w-full text-left cursor-pointer rounded-2xl bg-[#FFFBF5] border border-[#E5DCCD] p-3.5 shadow-xs transition hover:border-[#2D5A43] hover:shadow-md flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div class="flex items-center gap-4 min-w-0">
+                            <DishArtwork
+                              recipe={recipe}
+                              class="h-16 w-20 shrink-0 rounded-xl overflow-hidden"
+                            />
+                            <div class="min-w-0 space-y-1">
+                              <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="text-base font-extrabold text-[#1D241E] group-hover:text-[#2D5A43] truncate">
+                                  {recipe.title}
+                                </h3>
+                                <Show when={recipe.status === 'draft'}>
+                                  <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                                    Draft
+                                  </span>
+                                </Show>
+                              </div>
+                              <p class="text-xs text-[#526055] line-clamp-1">
+                                {recipe.summary}
+                              </p>
+                              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                <For each={stores()}>
+                                  {(s) => (
+                                    <span class="rounded-full bg-[#F4EFE6] px-2 py-0.5 text-[11px] font-semibold text-[#3D4B40]">
+                                      {SUPERMARKET_META[s].short}
+                                    </span>
+                                  )}
+                                </For>
+                                <For each={recipe.dietaryTags.slice(0, 2)}>
+                                  {(tag) => (
+                                    <span class="rounded-full bg-[#F2E6DA] px-2 py-0.5 text-[11px] font-semibold text-[#8A3E1D]">
+                                      {DIETARY_LABELS[tag]}
+                                    </span>
+                                  )}
+                                </For>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <span class="inline-flex items-center gap-1 rounded-full bg-[#E3EDE6] px-2.5 py-1 text-xs font-bold text-[#2D5A43]">
                               <ClockIcon class="h-3 w-3" />
                               {recipe.prepMinutes + recipe.cookMinutes}m
                             </span>
-                            <span class="rounded-full bg-[#F2E6DA] px-2.5 py-0.5 text-[#8A3E1D]">
+                            <span class="rounded-full bg-[#F2E6DA] px-2.5 py-1 text-xs font-bold text-[#8A3E1D]">
                               {formatAud(perServe())}/serve
                             </span>
                           </div>
-                          <h3 class="text-lg font-extrabold leading-snug group-hover:text-[#2D5A43]">
-                            {recipe.title}
-                          </h3>
-                          <p class="text-xs leading-relaxed text-[#526055] line-clamp-2">
-                            {recipe.summary}
-                          </p>
+                        </button>
+                      );
+                    }}
+                  </For>
+                </div>
+              }
+            >
+              <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <For each={props.state.filteredRecipes()}>
+                  {(recipe) => {
+                    const perServe = () =>
+                      Math.round(
+                        estimateRecipeCostCents(recipe, props.state.ingredientMap()) /
+                          recipe.servings,
+                      );
+                    const stores = () =>
+                      getRecipeSupermarkets(recipe, props.state.ingredientMap());
+                    return (
+                      <div
+                        onClick={() => props.state.openRecipe(recipe.id)}
+                        class="group cursor-pointer overflow-hidden rounded-3xl bg-[#FFFBF5] border border-[#E5DCCD] shadow-xs transition hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between"
+                      >
+                        <div>
+                          <DishArtwork recipe={recipe} class="aspect-[16/10] w-full" />
+                          <div class="p-5 space-y-2.5">
+                            <div class="flex items-center justify-between text-xs font-bold text-[#2D5A43]">
+                              <span class="inline-flex items-center gap-1 rounded-full bg-[#E3EDE6] px-2.5 py-0.5">
+                                <ClockIcon class="h-3 w-3" />
+                                {recipe.prepMinutes + recipe.cookMinutes}m
+                              </span>
+                              <span class="rounded-full bg-[#F2E6DA] px-2.5 py-0.5 text-[#8A3E1D]">
+                                {formatAud(perServe())}/serve
+                              </span>
+                            </div>
+                            <div class="flex items-start justify-between gap-2">
+                              <h3 class="text-lg font-extrabold leading-snug group-hover:text-[#2D5A43]">
+                                {recipe.title}
+                              </h3>
+                              <Show when={recipe.status === 'draft'}>
+                                <span class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                                  Draft
+                                </span>
+                              </Show>
+                            </div>
+                            <p class="text-xs leading-relaxed text-[#526055] line-clamp-2">
+                              {recipe.summary}
+                            </p>
+                          </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 px-5 pb-5">
+                          <For each={stores()}>
+                            {(s) => (
+                              <span class="rounded-full bg-[#F4EFE6] px-2.5 py-0.5 text-[11px] font-semibold text-[#3D4B40]">
+                                {SUPERMARKET_META[s].short}
+                              </span>
+                            )}
+                          </For>
                         </div>
                       </div>
-                      <div class="flex flex-wrap gap-1.5 px-5 pb-5">
-                        <For each={stores()}>
-                          {(s) => (
-                            <span class="rounded-full bg-[#F4EFE6] px-2.5 py-0.5 text-[11px] font-semibold text-[#3D4B40]">
-                              {SUPERMARKET_META[s].short}
-                            </span>
-                          )}
-                        </For>
-                      </div>
-                    </div>
-                  );
-                }}
-              </For>
-            </div>
+                    );
+                  }}
+                </For>
+              </div>
+            </Show>
           </div>
         </Show>
 
@@ -522,8 +671,7 @@ export function DraftC(props: { state: AppState }) {
                 <h3 class="text-sm font-extrabold">Planned Meals</h3>
                 <For each={props.state.shoppingSelections()}>
                   {(sel) => {
-                    const rec = () =>
-                      props.state.allRecipes.find((r) => r.id === sel.recipeId);
+                    const rec = () => recipeLookup()[sel.recipeId];
                     return (
                       <Show when={rec()}>
                         {(r) => (
