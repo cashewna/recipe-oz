@@ -62,7 +62,7 @@ async fn migrations_seed_and_repository_roundtrip_work_against_postgres_18() {
 
     // 2. Seeded recipes + supermarket filter (Miso & Pesto are Coles/Woolworths-only, not Aldi)
     let all_recipes = svc.list_recipes(RecipeFilter::default()).await.unwrap();
-    assert_eq!(all_recipes.len(), 12);
+    assert_eq!(all_recipes.len(), 20);
 
     let aldi_recipes = svc
         .list_recipes(RecipeFilter {
