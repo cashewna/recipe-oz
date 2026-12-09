@@ -4,7 +4,7 @@ metadata:
   name: recipe-oz-db
 spec:
   instances: 1
-  imageName: ghcr.io/cloudnative-pg/postgresql:18
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie
   bootstrap:
     initdb:
       database: recipe_oz
