@@ -122,6 +122,42 @@ export function estimateRecipeCostCents(
   }, 0);
 }
 
+export type RecipeSortBy = 'time' | 'name' | 'cost_per_serving';
+export type SortDirection = 'asc' | 'desc';
+
+export function estimateCostPerServingCents(
+  recipe: Recipe,
+  ingredientMap: Record<string, Ingredient>,
+  preferredSupermarket: Supermarket | null = null,
+): number {
+  const total = estimateRecipeCostCents(recipe, ingredientMap, preferredSupermarket);
+  return recipe.servings > 0 ? Math.round(total / recipe.servings) : total;
+}
+
+export function sortRecipes(
+  recipes: Recipe[],
+  ingredientMap: Record<string, Ingredient>,
+  sortBy: RecipeSortBy,
+  direction: SortDirection = 'asc',
+  preferredSupermarket: Supermarket | null = null,
+): Recipe[] {
+  const factor = direction === 'asc' ? 1 : -1;
+  return [...recipes].sort((a, b) => {
+    let cmp = 0;
+    if (sortBy === 'time') {
+      cmp = a.prepMinutes + a.cookMinutes - (b.prepMinutes + b.cookMinutes);
+    } else if (sortBy === 'cost_per_serving') {
+      cmp =
+        estimateCostPerServingCents(a, ingredientMap, preferredSupermarket) -
+        estimateCostPerServingCents(b, ingredientMap, preferredSupermarket);
+    } else {
+      cmp = a.title.localeCompare(b.title);
+    }
+    if (cmp !== 0) return cmp * factor;
+    return a.title.localeCompare(b.title);
+  });
+}
+
 export interface RecipeFilterOptions {
   query: string;
   supermarket: Supermarket | null;

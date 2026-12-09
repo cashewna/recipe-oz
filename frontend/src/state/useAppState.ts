@@ -17,6 +17,9 @@ import {
   buildShoppingList,
   filterRecipes,
   matchPantry,
+  sortRecipes,
+  type RecipeSortBy,
+  type SortDirection,
 } from '@/lib/recipeLogic';
 import {
   loadPersistedState,
@@ -64,6 +67,17 @@ export function createAppState() {
   const [selectedSupermarket, setSelectedSupermarket] = createSignal<Supermarket | null>(null);
   const [selectedDiet, setSelectedDiet] = createSignal<DietaryTag | null>(null);
   const [maxTimeMinutes, setMaxTimeMinutes] = createSignal<number | null>(null);
+  const [sortBy, setSortBy] = createSignal<RecipeSortBy>('name');
+  const [sortDirection, setSortDirection] = createSignal<SortDirection>('asc');
+
+  function toggleSort(field: RecipeSortBy) {
+    if (sortBy() === field) {
+      setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortBy(field);
+      setSortDirection('asc');
+    }
+  }
 
   const [servingOverrides, setServingOverrides] = createSignal<Record<string, number>>({});
 
@@ -166,14 +180,21 @@ export function createAppState() {
 
   void syncFromBackend();
 
-  const filteredRecipes = createMemo<Recipe[]>(() =>
-    filterRecipes(allRecipes(), ingredientMap(), {
+  const filteredRecipes = createMemo<Recipe[]>(() => {
+    const filtered = filterRecipes(allRecipes(), ingredientMap(), {
       query: searchQuery(),
       supermarket: selectedSupermarket(),
       diet: selectedDiet(),
       maxTimeMinutes: maxTimeMinutes(),
-    }),
-  );
+    });
+    return sortRecipes(
+      filtered,
+      ingredientMap(),
+      sortBy(),
+      sortDirection(),
+      selectedSupermarket(),
+    );
+  });
 
   const selectedRecipe = createMemo<Recipe | null>(() => {
     const id = selectedRecipeId();
@@ -446,6 +467,9 @@ export function createAppState() {
     setSelectedDiet,
     maxTimeMinutes,
     setMaxTimeMinutes,
+    sortBy,
+    sortDirection,
+    toggleSort,
     clearFilters,
     filteredRecipes,
     getRecipeServings,

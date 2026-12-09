@@ -26,6 +26,7 @@ import {
   getRecipeSupermarkets,
   pickBestListing,
   scaleMeasure,
+  type RecipeSortBy,
 } from '@/lib/recipeLogic';
 import type { AppState } from '@/state/useAppState';
 import {
@@ -44,6 +45,12 @@ const DIET_OPTIONS: DietaryTag[] = [
   'vegan',
   'gluten_free',
   'dairy_free',
+];
+
+const SORT_OPTIONS: { field: RecipeSortBy; label: string }[] = [
+  { field: 'time', label: 'Time' },
+  { field: 'name', label: 'Name' },
+  { field: 'cost_per_serving', label: '$/serving' },
 ];
 
 export function RecipeOzApp(props: { state: AppState }) {
@@ -474,14 +481,50 @@ export function RecipeOzApp(props: { state: AppState }) {
                   </For>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setEditorTarget(null)}
-                  class="inline-flex items-center gap-1.5 rounded-full bg-[#2D5A43] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#244936] cursor-pointer"
-                >
-                  <PlusIcon class="h-3.5 w-3.5" />
-                  New Recipe
-                </button>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div
+                    role="group"
+                    aria-label="Sort recipes"
+                    class="flex items-center gap-1 rounded-full bg-[#EAE1D3] p-1"
+                  >
+                    <span class="pl-2.5 pr-1 text-[11px] font-bold text-[#526055]">
+                      Sort:
+                    </span>
+                    <For each={SORT_OPTIONS}>
+                      {(opt) => {
+                        const active = () => props.state.sortBy() === opt.field;
+                        const arrow = () =>
+                          props.state.sortDirection() === 'asc' ? '↑' : '↓';
+                        return (
+                          <button
+                            type="button"
+                            aria-pressed={active() ? 'true' : 'false'}
+                            onClick={() => props.state.toggleSort(opt.field)}
+                            class={{
+                              'inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition cursor-pointer': true,
+                              'bg-[#2D5A43] text-white shadow-xs': active(),
+                              'text-[#3D4B40] hover:bg-[#DED4C4]': !active(),
+                            }}
+                          >
+                            <span>{opt.label}</span>
+                            <Show when={active()}>
+                              <span aria-hidden="true">{arrow()}</span>
+                            </Show>
+                          </button>
+                        );
+                      }}
+                    </For>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setEditorTarget(null)}
+                    class="inline-flex items-center gap-1.5 rounded-full bg-[#2D5A43] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#244936] cursor-pointer"
+                  >
+                    <PlusIcon class="h-3.5 w-3.5" />
+                    New Recipe
+                  </button>
+                </div>
               </div>
             </div>
 

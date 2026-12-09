@@ -9,6 +9,7 @@ import {
   getRecipeSupermarkets,
   matchPantry,
   scaleMeasure,
+  sortRecipes,
 } from '@/lib/recipeLogic';
 
 describe('formatAud', () => {
@@ -113,5 +114,40 @@ describe('buildShoppingList', () => {
     expect(onionItem?.totalMeasure).toEqual({ quantity: 300, unit: 'g' });
     expect(onionItem?.chosenListing.supermarket).toBe('aldi');
     expect(onionItem?.packCount).toBe(1);
+  });
+});
+
+describe('sortRecipes', () => {
+  it('sorts recipes by cook time, name, and cost per serving without mutating input', () => {
+    const subset = RECIPES.slice(0, 4);
+    const originalIds = subset.map((r) => r.id);
+
+    const byTimeAsc = sortRecipes(subset, INGREDIENT_MAP, 'time', 'asc');
+    expect(byTimeAsc.map((r) => r.prepMinutes + r.cookMinutes)).toEqual([17, 22, 25, 35]);
+
+    const byTimeDesc = sortRecipes(subset, INGREDIENT_MAP, 'time', 'desc');
+    expect(byTimeDesc.map((r) => r.prepMinutes + r.cookMinutes)).toEqual([35, 25, 22, 17]);
+
+    const byNameAsc = sortRecipes(subset, INGREDIENT_MAP, 'name', 'asc');
+    expect(byNameAsc.map((r) => r.title)).toEqual([
+      'Aldi Budget Red Lentil Dhal',
+      'Coles Roast Chook & Pesto Pasta',
+      'Honey Soy Salmon Rice Bowl',
+      'Weeknight Beef Mince San Choy Bow',
+    ]);
+
+    const byCostAsc = sortRecipes(subset, INGREDIENT_MAP, 'cost_per_serving', 'asc');
+    const costsAsc = byCostAsc.map((r) =>
+      Math.round(estimateRecipeCostCents(r, INGREDIENT_MAP) / r.servings),
+    );
+    expect(costsAsc).toEqual([...costsAsc].sort((a, b) => a - b));
+
+    const byCostDesc = sortRecipes(subset, INGREDIENT_MAP, 'cost_per_serving', 'desc');
+    const costsDesc = byCostDesc.map((r) =>
+      Math.round(estimateRecipeCostCents(r, INGREDIENT_MAP) / r.servings),
+    );
+    expect(costsDesc).toEqual([...costsDesc].sort((a, b) => b - a));
+
+    expect(subset.map((r) => r.id)).toEqual(originalIds);
   });
 });
