@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { INGREDIENT_MAP, RECIPES } from '@/data/fixtures';
 import {
   buildShoppingList,
+  estimateCostPerServingCents,
   estimateRecipeCostCents,
   filterRecipes,
   formatAud,
@@ -77,6 +78,33 @@ describe('filterRecipes', () => {
     const chook = RECIPES.find((r) => r.slug === 'coles-roast-chook-pesto-pasta')!;
     expect(getRecipeSupermarkets(chook, INGREDIENT_MAP)).toEqual(['coles', 'woolworths']);
     expect(estimateRecipeCostCents(chook, INGREDIENT_MAP, 'coles')).toBeGreaterThan(0);
+  });
+
+  it('estimates pro-rata used-portion cost so DIY compares accurately against jar sauces while shopping list keeps full-pack totals', () => {
+    const bulgogiJar = RECIPES.find((r) => r.slug === 'korean-beef-bulgogi-jar')!;
+    const bulgogiDiy = RECIPES.find((r) => r.slug === 'korean-beef-bulgogi-diy')!;
+    const butterChickenDiy = RECIPES.find((r) => r.slug === 'butter-chicken-diy-scratch')!;
+
+    // Pro-rata DIY bulgogi (~$2.72/serve) is cheaper per serve than jar (~$2.87/serve)
+    const jarPerServe = estimateCostPerServingCents(bulgogiJar, INGREDIENT_MAP);
+    const diyPerServe = estimateCostPerServingCents(bulgogiDiy, INGREDIENT_MAP);
+    expect(diyPerServe).toBeLessThan(jarPerServe);
+    expect(diyPerServe).toBeLessThan(350);
+
+    // Butter Chicken DIY uses tsp spices (garam masala, cumin) pro-rata, not full-pack spice jars
+    const butterDiyPerServe = estimateCostPerServingCents(butterChickenDiy, INGREDIENT_MAP);
+    expect(butterDiyPerServe).toBeLessThan(400);
+
+    // Shopping list checkout total must still use full-pack counts
+    const checkoutList = buildShoppingList(
+      [{ recipeId: bulgogiDiy.id, servings: bulgogiDiy.servings }],
+      RECIPES,
+      INGREDIENT_MAP,
+      'aldi',
+    );
+    expect(checkoutList.estimatedTotalCents).toBeGreaterThan(
+      estimateRecipeCostCents(bulgogiDiy, INGREDIENT_MAP, 'aldi'),
+    );
   });
 });
 

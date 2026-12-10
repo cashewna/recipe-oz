@@ -20,6 +20,7 @@ import {
 } from '@/components/icons';
 import { ALL_SUPERMARKETS } from '@/data/fixtures';
 import {
+  estimateCostPerServingCents,
   estimateRecipeCostCents,
   formatAud,
   formatMeasure,
@@ -191,7 +192,12 @@ export function RecipeOzApp(props: { state: AppState }) {
             const servings = () => props.state.getRecipeServings(recipe());
             const totalCost = () =>
               Math.round(
-                (estimateRecipeCostCents(recipe(), props.state.ingredientMap()) * servings()) /
+                (estimateRecipeCostCents(
+                  recipe(),
+                  props.state.ingredientMap(),
+                  props.state.selectedSupermarket(),
+                ) *
+                  servings()) /
                   recipe().servings,
               );
             return (
@@ -535,9 +541,10 @@ export function RecipeOzApp(props: { state: AppState }) {
                   <For each={props.state.filteredRecipes()}>
                     {(recipe) => {
                       const perServe = () =>
-                        Math.round(
-                          estimateRecipeCostCents(recipe, props.state.ingredientMap()) /
-                            recipe.servings,
+                        estimateCostPerServingCents(
+                          recipe,
+                          props.state.ingredientMap(),
+                          props.state.selectedSupermarket(),
                         );
                       const stores = () =>
                         getRecipeSupermarkets(recipe, props.state.ingredientMap());
@@ -605,9 +612,10 @@ export function RecipeOzApp(props: { state: AppState }) {
                 <For each={props.state.filteredRecipes()}>
                   {(recipe) => {
                     const perServe = () =>
-                      Math.round(
-                        estimateRecipeCostCents(recipe, props.state.ingredientMap()) /
-                          recipe.servings,
+                      estimateCostPerServingCents(
+                        recipe,
+                        props.state.ingredientMap(),
+                        props.state.selectedSupermarket(),
                       );
                     const stores = () =>
                       getRecipeSupermarkets(recipe, props.state.ingredientMap());

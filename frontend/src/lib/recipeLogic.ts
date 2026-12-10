@@ -76,6 +76,26 @@ function addMeasures(a: Measure, b: Measure): Measure {
   return a;
 }
 
+const SPOON_CUP_APPROX_BASE: Partial<Record<Unit, number>> = {
+  tsp: 5,
+  tbsp: 20,
+  cup: 250,
+};
+
+function computeUsedRatio(needed: Measure, pack: Measure): number {
+  const bn = toBaseQuantity(needed);
+  const bp = toBaseQuantity(pack);
+  if (bp.quantity <= 0) return 1;
+  if (bn.family === bp.family) {
+    return bn.quantity / bp.quantity;
+  }
+  const approxPerUnit = SPOON_CUP_APPROX_BASE[needed.unit];
+  if (approxPerUnit !== undefined && (bp.family === 'mass' || bp.family === 'vol')) {
+    return (needed.quantity * approxPerUnit) / bp.quantity;
+  }
+  return 1;
+}
+
 function computePackCount(needed: Measure, pack: Measure): number {
   const bn = toBaseQuantity(needed);
   const bp = toBaseQuantity(pack);
@@ -113,13 +133,14 @@ export function estimateRecipeCostCents(
   ingredientMap: Record<string, Ingredient>,
   preferredSupermarket: Supermarket | null = null,
 ): number {
-  return recipe.ingredients.reduce((sum, ri) => {
+  const total = recipe.ingredients.reduce((sum, ri) => {
     const ing = ingredientMap[ri.ingredientId];
     if (!ing || ing.listings.length === 0) return sum;
     const listing = pickBestListing(ing, preferredSupermarket);
-    const packs = computePackCount(ri.measure, listing.packMeasure);
-    return sum + listing.priceCents * packs;
+    const ratio = computeUsedRatio(ri.measure, listing.packMeasure);
+    return sum + listing.priceCents * ratio;
   }, 0);
+  return Math.round(total);
 }
 
 export type RecipeSortBy = 'time' | 'name' | 'cost_per_serving';
